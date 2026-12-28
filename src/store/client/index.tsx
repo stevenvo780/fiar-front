@@ -9,15 +9,20 @@ import { convertKeysToEnglish, convertKeysToSpanish } from '@utils/conversions';
 import { ref, uploadString } from 'firebase/storage';
 import { storage } from '@utils/firebase.config';
 
+// Only the newest list request may fill the store: a slow older one must not undo a filter.
+let lastFetch = 0;
+
 const useClient = () => {
   const { client, labels, totalPages, page, lastPage } = useSelector((state: RootState) => state.client);
   const dispatch = useDispatch();
   const { setLoading, addAlert } = useUI();
 
-  const fetchClient = async (page: number = 1, limit: number = 50, search: string = '') => {
+  const fetchClient = async (page: number = 1, limit: number = 50, search: string = '', accountFilter: string = '', debtSort: string = '') => {
+    const request = ++lastFetch;
     setLoading(true);
     try {
-      const response = await api.client.getClientAPI(page, limit, search);
+      const response = await api.client.getClientAPI(page, limit, search, accountFilter, debtSort);
+      if (request !== lastFetch) return;
       clientActions.setClient(dispatch, response.data.data);
       clientActions.setTotalPages(dispatch, response.data.total);
       clientActions.setPage(dispatch, response.data.page);

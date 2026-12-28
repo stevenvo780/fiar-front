@@ -18,9 +18,13 @@ const toPayload = (client: Client): Record<string, unknown> => {
   return payload;
 };
 
-export const getClientAPI = (page: number = 1, limit: number = 50, search: string = ''): Promise<AxiosResponse<{ data: Client[], total: number, page: number, last_page: number }>> => {
-  const url = search ? `/clients?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}` : `/clients?page=${page}&limit=${limit}`;
-  return axios.get(url);
+// accountFilter and debtSort travel with the exact text the server expects ("En deuda"...).
+export const getClientAPI = (page: number = 1, limit: number = 50, search: string = '', accountFilter: string = '', debtSort: string = ''): Promise<AxiosResponse<{ data: Client[], total: number, page: number, last_page: number }>> => {
+  const params: Record<string, string | number> = { page, limit };
+  if (search) params.search = search;
+  if (accountFilter) params.accountFilter = accountFilter;
+  if (debtSort) params.debtSort = debtSort;
+  return axios.get('/clients', { params });
 };
 
 export const getClientByIdAPI = (id: number): Promise<AxiosResponse<Client>> => {

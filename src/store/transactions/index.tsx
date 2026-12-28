@@ -130,7 +130,7 @@ const useTransactions = () => {
           Cliente: tx.client_id,
           Monto: tx.amount,
           Estado: tx.status,
-          Fecha: tx.createdAt ? new Date(tx.createdAt).toLocaleString() : '',
+          Fecha: tx.createdAt ? new Date(tx.createdAt).toLocaleString('es-CO') : '',
           Detalle: typeof tx.detail === 'object' ? JSON.stringify(tx.detail) : tx.detail,
         }))
       );

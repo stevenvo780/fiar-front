@@ -14,6 +14,7 @@ import useClient from '@store/client';
 import useTransaction from '@store/transactions';
 import useUI from '@store/ui';
 import { Client } from '@utils/types';
+import { debtOf } from '@utils/debt';
 import ClientFormModal from '../client/ClientFormModal';
 import styles from '@styles/QuickAction.module.css';
 
@@ -278,7 +279,7 @@ const FiarPage: React.FC = () => {
                       </div>
                       <div className={styles.clientName}>{c.name} {c.lastname || ''}</div>
                       <div className={styles.clientBalance}>
-                        {formatCurrency(Number(c.current_balance) || 0)}
+                        {debtOf(c) > 0 ? `Debe ${formatCurrency(debtOf(c))}` : 'Al día'}
                       </div>
                     </button>
                   ))}
@@ -314,7 +315,7 @@ const FiarPage: React.FC = () => {
                   <span className={styles.summaryValue}>{selectedClient?.name} {selectedClient?.lastname}</span>
                 </div>
                 <div className={styles.summaryRow}>
-                  <span className={styles.summaryLabel}>Saldo actual</span>
+                  <span className={styles.summaryLabel}>Disponible</span>
                   <span className={styles.summaryValue} style={{ color: (Number(selectedClient?.current_balance) || 0) >= 0 ? '#198754' : '#dc3545' }}>
                     {formatCurrency(Number(selectedClient?.current_balance) || 0)}
                   </span>
@@ -409,13 +410,13 @@ const FiarPage: React.FC = () => {
 
               <div className={styles.summaryPanel} style={{ marginBottom: 20 }}>
                 <div className={styles.summaryRow}>
-                  <span className={styles.summaryLabel}>Saldo antes</span>
+                  <span className={styles.summaryLabel}>Disponible antes</span>
                   <span className={styles.summaryValue}>
                     {formatCurrency(Number(selectedClient?.current_balance) || 0)}
                   </span>
                 </div>
                 <div className={styles.summaryRow}>
-                  <span className={styles.summaryLabel}>Saldo despues (estimado)</span>
+                  <span className={styles.summaryLabel}>Disponible después (estimado)</span>
                   <span className={styles.summaryValue} style={{ color: accentColor }}>
                     {formatCurrency(
                       isExpense

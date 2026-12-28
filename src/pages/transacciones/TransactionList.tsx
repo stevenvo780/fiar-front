@@ -164,7 +164,7 @@ const TransactionList: FC<TransactionListProps> = ({ transactions, onStatusChang
                   <span className={styles['data-label']}>Fecha:</span>
                   <span className={styles['data-value']}>{' '}
                     {transaction.createdAt
-                      ? new Date(transaction.createdAt).toLocaleDateString()
+                      ? new Date(transaction.createdAt).toLocaleDateString('es-CO')
                       : 'Sin fecha'}
                   </span>
                 </div>
@@ -257,12 +257,12 @@ const TransactionList: FC<TransactionListProps> = ({ transactions, onStatusChang
                 <div><strong>ID:</strong> {selectedTransaction.id}</div>
                 <div><strong>Tipo:</strong> <OperationBadge operation={selectedTransaction.operation} /></div>
                 <div><strong>Monto:</strong> {formatCurrency(selectedTransaction.amount)}</div>
-                <div><strong>Status:</strong> <StatusBadge status={selectedTransaction.status} /></div>
-                <div><strong>Created At:</strong> {new Date(selectedTransaction.createdAt).toLocaleString()}</div>
-                <div><strong>Updated At:</strong> {new Date(selectedTransaction.updatedAt).toLocaleString()}</div>
+                <div><strong>Estado:</strong> <StatusBadge status={selectedTransaction.status} /></div>
+                <div><strong>Creada:</strong> {new Date(selectedTransaction.createdAt).toLocaleString('es-CO')}</div>
+                <div><strong>Actualizada:</strong> {new Date(selectedTransaction.updatedAt).toLocaleString('es-CO')}</div>
                 <div><strong>Txn Hash:</strong> {selectedTransaction.txn_hash}</div>
                 <div><strong>Owner ID:</strong> {selectedTransaction.owner_id}</div>
-                <div><strong>Detail:</strong>
+                <div><strong>Detalle:</strong>
                   <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', background: '#fff', padding: 8, borderRadius: 4 }}>
                     {JSON.stringify(selectedTransaction.detail, null, 2)}
                   </pre>
@@ -281,7 +281,7 @@ const TransactionList: FC<TransactionListProps> = ({ transactions, onStatusChang
                     <div><strong>Correo:</strong> {selectedTransaction.client.email}</div>
                   </>
                 ) : (
-                  <div>No client information available.</div>
+                  <div>No hay información del cliente.</div>
                 )}
               </div>
             </div>

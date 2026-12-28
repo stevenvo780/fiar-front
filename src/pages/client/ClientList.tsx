@@ -1,6 +1,7 @@
 import React, { FC } from 'react';
 import { Row, Col, Button, Card, Badge } from 'react-bootstrap';
 import { Client } from '@utils/types';
+import { debtOf } from '@utils/debt';
 import { FaEye, FaEdit, FaTrashAlt, FaUser, FaIdCard, FaMoneyBillWave, FaWallet } from 'react-icons/fa';
 import styles from '@styles/Client.module.css';
 
@@ -52,11 +53,19 @@ const ClientList: FC<ClientListProps> = ({
                   </span>
                   <span style={{ fontWeight: 600, color: '#2c3e50' }}>{formatNumber(client.credit_limit || 0)}</span>
                 </div>
+                <div className="d-flex justify-content-between mb-2">
+                  <span style={{ color: '#6c757d', fontSize: '0.9rem', display: 'flex', alignItems: 'center' }}>
+                    <FaMoneyBillWave style={{ marginRight: '6px' }} /> Debe:
+                  </span>
+                  <span style={{ fontWeight: 600, color: debtOf(client) > 0 ? '#dc3545' : '#198754' }}>
+                    {formatNumber(debtOf(client))}
+                  </span>
+                </div>
                 <div className="d-flex justify-content-between">
                   <span style={{ color: '#6c757d', fontSize: '0.9rem', display: 'flex', alignItems: 'center' }}>
-                    <FaWallet style={{ marginRight: '6px' }} /> Saldo:
+                    <FaWallet style={{ marginRight: '6px' }} /> Disponible:
                   </span>
-                  <span style={{ fontWeight: 600, color: (client.current_balance || 0) < 0 ? '#dc3545' : '#198754' }}>
+                  <span style={{ fontWeight: 600, color: (client.current_balance || 0) < 0 ? '#dc3545' : '#2c3e50' }}>
                     {formatNumber(client.current_balance || 0)}
                   </span>
                 </div>

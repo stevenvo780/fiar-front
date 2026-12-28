@@ -3,6 +3,7 @@ import { Modal, Button, ListGroup, Container, Card, Badge, Row, Col, Spinner } f
 import { FaTrashAlt, FaArrowDown, FaArrowUp, FaUser, FaIdCard, FaPhone, FaEnvelope, FaMapMarkerAlt, FaMoneyBillWave, FaWallet, FaShieldAlt, FaBan, FaCalendarAlt } from 'react-icons/fa';
 import { Client, Transaction } from '@utils/types';
 import { getClientByIdAPI } from '@/api/client';
+import { debtOf } from '@utils/debt';
 import styles from '@styles/ClientDetailModal.module.css';
 
 const formatCurrency = (amount: number) =>
@@ -88,18 +89,25 @@ const ClientDetailModal: FC<ClientDetailModalProps> = ({ show, onHide, client })
 
             <Row className="g-3 mb-3">
               {/* Tarjetas de saldo */}
-              <Col xs={6}>
-                <div style={{ backgroundColor: '#fff5f5', borderRadius: '10px', padding: '12px', textAlign: 'center', border: '1px solid #f5c6cb' }}>
-                  <FaMoneyBillWave style={{ color: '#dc3545', marginBottom: 4, fontSize: '1.3rem' }} />
-                  <div style={{ fontSize: '0.75rem', color: '#6c757d' }}>Limite de credito</div>
-                  <div style={{ fontWeight: 700, color: '#dc3545', fontSize: '1.1rem' }}>{formatCurrency(activeClient.credit_limit || 0)}</div>
+              <Col xs={12} sm={4}>
+                <div style={{ backgroundColor: debtOf(activeClient) > 0 ? '#fff5f5' : '#f0fff4', borderRadius: '10px', padding: '12px', textAlign: 'center', border: `1px solid ${debtOf(activeClient) > 0 ? '#f5c6cb' : '#c3e6cb'}` }}>
+                  <FaMoneyBillWave style={{ color: debtOf(activeClient) > 0 ? '#dc3545' : '#198754', marginBottom: 4, fontSize: '1.3rem' }} />
+                  <div style={{ fontSize: '0.75rem', color: '#6c757d' }}>Debe</div>
+                  <div style={{ fontWeight: 700, color: debtOf(activeClient) > 0 ? '#dc3545' : '#198754', fontSize: '1.1rem' }}>{formatCurrency(debtOf(activeClient))}</div>
                 </div>
               </Col>
-              <Col xs={6}>
+              <Col xs={6} sm={4}>
+                <div style={{ backgroundColor: '#f8f9fa', borderRadius: '10px', padding: '12px', textAlign: 'center', border: '1px solid #dee2e6' }}>
+                  <FaMoneyBillWave style={{ color: '#6c757d', marginBottom: 4, fontSize: '1.3rem' }} />
+                  <div style={{ fontSize: '0.75rem', color: '#6c757d' }}>Límite de crédito</div>
+                  <div style={{ fontWeight: 700, color: '#2c3e50', fontSize: '1.1rem' }}>{formatCurrency(Number(activeClient.credit_limit) || 0)}</div>
+                </div>
+              </Col>
+              <Col xs={6} sm={4}>
                 <div style={{ backgroundColor: (activeClient.current_balance || 0) >= 0 ? '#f0fff4' : '#fff5f5', borderRadius: '10px', padding: '12px', textAlign: 'center', border: `1px solid ${(activeClient.current_balance || 0) >= 0 ? '#c3e6cb' : '#f5c6cb'}` }}>
                   <FaWallet style={{ color: (activeClient.current_balance || 0) >= 0 ? '#198754' : '#dc3545', marginBottom: 4, fontSize: '1.3rem' }} />
                   <div style={{ fontSize: '0.75rem', color: '#6c757d' }}>Saldo disponible</div>
-                  <div style={{ fontWeight: 700, color: (activeClient.current_balance || 0) >= 0 ? '#198754' : '#dc3545', fontSize: '1.1rem' }}>{formatCurrency(activeClient.current_balance || 0)}</div>
+                  <div style={{ fontWeight: 700, color: (activeClient.current_balance || 0) >= 0 ? '#198754' : '#dc3545', fontSize: '1.1rem' }}>{formatCurrency(Number(activeClient.current_balance) || 0)}</div>
                 </div>
               </Col>
             </Row>

@@ -20,6 +20,7 @@ import useUser from '@store/user';
 import useTransaction from '@store/transactions';
 import useClient from '@store/client';
 import { Transaction, Client } from '@utils/types';
+import { debtOf } from '@utils/debt';
 import styles from '@styles/Dashboard.module.css';
 
 const formatCurrency = (amount: number) =>
@@ -63,7 +64,7 @@ const Dashboard = () => {
       try {
         await Promise.all([
           fetchTransactions(1, 50, '', 'reciente'),
-          fetchClient(1, 50, ''),
+          fetchClient(1, 200, '', '', 'Deuda (mayor → menor)'),
         ]);
       } catch (e) {
         // silent
@@ -84,7 +85,7 @@ const Dashboard = () => {
     const totalApproved = approved.reduce((sum: number, t: Transaction) => sum + (Number(t.amount) || 0), 0);
     const totalPending = pending.reduce((sum: number, t: Transaction) => sum + (Number(t.amount) || 0), 0);
 
-    const totalCreditUsed = (client as Client[]).reduce((sum: number, c: Client) => sum + (Number(c.current_balance) || 0), 0);
+    const totalCreditUsed = (client as Client[]).reduce((sum: number, c: Client) => sum + debtOf(c), 0);
     const totalCreditLimit = (client as Client[]).reduce((sum: number, c: Client) => sum + (Number(c.credit_limit) || 0), 0);
 
     return {
@@ -109,7 +110,8 @@ const Dashboard = () => {
   const topClients = useMemo(
     () =>
       [...(client as Client[])]
-        .sort((a, b) => (Number(b.current_balance) || 0) - (Number(a.current_balance) || 0))
+        .filter((c) => debtOf(c) > 0)
+        .sort((a, b) => debtOf(b) - debtOf(a))
         .slice(0, 5),
     [client]
   );
@@ -239,7 +241,7 @@ const Dashboard = () => {
             <HiOutlineChartBarSquare size={20} />
           </div>
           <div className={styles.metricBody}>
-            <span className={styles.metricLabel}>Saldo Total</span>
+            <span className={styles.metricLabel}>Te deben</span>
             <span className={styles.metricValue}>{formatCurrency(metrics.totalCreditUsed)}</span>
             <span className={styles.metricSub}>de {formatCurrency(metrics.totalCreditLimit)} en límites</span>
           </div>
@@ -305,7 +307,7 @@ const Dashboard = () => {
         <div className={styles.sectionCard}>
           <div className={styles.sectionHeader}>
             <h3 className={styles.sectionTitle}>
-              <HiOutlineUserGroup size={18} /> Clientes con Mayor Saldo
+              <HiOutlineUserGroup size={18} /> Clientes que más deben
             </h3>
             <Link
               href="/client"
@@ -318,7 +320,7 @@ const Dashboard = () => {
             {topClients.length === 0 ? (
               <div className={styles.sectionEmpty}>
                 <HiOutlineUserGroup size={32} style={{ marginBottom: 8, opacity: 0.4 }} />
-                <p>No hay clientes registrados</p>
+                <p>Nadie te debe por ahora</p>
               </div>
             ) : (
               topClients.map((c: Client) => (
@@ -327,7 +329,7 @@ const Dashboard = () => {
                     {c.name} {c.lastname || ''}
                   </span>
                   <span className={styles.clientBalance}>
-                    {formatCurrency(Number(c.current_balance) || 0)}
+                    {formatCurrency(debtOf(c))}
                   </span>
                 </div>
               ))

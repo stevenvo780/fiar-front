@@ -25,6 +25,9 @@ const paginationLocale = {
   next_3: '3 páginas siguientes',
 };
 
+const ACCOUNT_FILTERS = ['En deuda', 'Al día', 'Suspendidos'];
+const DEBT_SORTS = ['Deuda (mayor → menor)', 'Deuda (menor → mayor)'];
+
 const ClientView: FC = () => {
   const { setLoading, addAlert } = useUI();
   const {
@@ -47,11 +50,15 @@ const ClientView: FC = () => {
   const [showModalCreate, setShowModalCreate] = useState(false);
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(50);
+  const [accountFilter, setAccountFilter] = useState('');
+  const [debtSort, setDebtSort] = useState('');
 
   useEffect(() => {
-    // Fetch initial data or when page/limit changes, but not search initially
-    fetchClient(page, limit, search);
-  }, [page, limit]); // Removed search dependency here to avoid fetching on every keystroke initially
+    // A new filter, order or page size starts again at page 1.
+    // Search and page changes fetch from their own handlers.
+    fetchClient(1, limit, search, accountFilter, debtSort);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [limit, accountFilter, debtSort]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -71,9 +78,11 @@ const ClientView: FC = () => {
         // Assuming updateClient updates the specific client in the redux store
       } else {
         await createClient(clientSelected);
-        // After creating, fetch the first page to see the new client potentially
-        // Or fetch the current page if the backend sorts predictably
-        await fetchClient(1, limit, ''); // Fetch first page after creation
+        // Without search or filters, so the new client is always visible.
+        setSearch('');
+        setAccountFilter('');
+        setDebtSort('');
+        await fetchClient(1, limit, '');
       }
       // Close modal and reset form on success
       setShowModalCreate(false);
@@ -122,7 +131,7 @@ const ClientView: FC = () => {
   };
 
   const handlePageChange = (current: number) => {
-    fetchClient(current, limit, search);
+    fetchClient(current, limit, search, accountFilter, debtSort);
   };
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -130,13 +139,12 @@ const ClientView: FC = () => {
     setSearch(searchValue);
     // Fetch only when search term is long enough or cleared
     if (searchValue.length >= 3 || searchValue.length === 0) {
-      fetchClient(1, limit, searchValue); // Reset to page 1 for new search
+      fetchClient(1, limit, searchValue, accountFilter, debtSort); // Reset to page 1 for new search
     }
   };
 
   const handleLimitChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setLimit(Number(e.target.value));
-    fetchClient(1, Number(e.target.value), search); // Reset to page 1 on limit change
   };
 
   const handleDeleteClient = async (id: number) => {
@@ -203,22 +211,28 @@ const ClientView: FC = () => {
             </Button>
             <Dropdown>
               <Dropdown.Toggle variant="success" id="estado-de-cuenta">
-                Estado de cuenta
+                {accountFilter || 'Estado de cuenta'}
               </Dropdown.Toggle>
               <Dropdown.Menu>
-                <Dropdown.Item>En deuda</Dropdown.Item>
-                <Dropdown.Item>Al día</Dropdown.Item>
-                <Dropdown.Item>Suspendidos</Dropdown.Item>
-                <Dropdown.Item>Todos</Dropdown.Item>
+                {ACCOUNT_FILTERS.map((option) => (
+                  <Dropdown.Item key={option} active={accountFilter === option} onClick={() => setAccountFilter(option)}>
+                    {option}
+                  </Dropdown.Item>
+                ))}
+                <Dropdown.Item active={!accountFilter} onClick={() => setAccountFilter('')}>Todos</Dropdown.Item>
               </Dropdown.Menu>
             </Dropdown>
             <Dropdown>
               <Dropdown.Toggle variant="success" id="deudas-pendientes">
-                Deudas pendientes
+                {debtSort || 'Ordenar por deuda'}
               </Dropdown.Toggle>
               <Dropdown.Menu>
-                <Dropdown.Item>Deuda (mayor → menor)</Dropdown.Item>
-                <Dropdown.Item>Deuda (menor → mayor)</Dropdown.Item>
+                {DEBT_SORTS.map((option) => (
+                  <Dropdown.Item key={option} active={debtSort === option} onClick={() => setDebtSort(option)}>
+                    {option}
+                  </Dropdown.Item>
+                ))}
+                <Dropdown.Item active={!debtSort} onClick={() => setDebtSort('')}>Más recientes</Dropdown.Item>
               </Dropdown.Menu>
             </Dropdown>
             <Form.Select
@@ -233,6 +247,9 @@ const ClientView: FC = () => {
           </div>
         </div>
         <hr />
+        {client?.length === 0 && (search.length >= 3 || accountFilter) && (
+          <p className="text-center text-muted">No hay clientes con ese filtro.</p>
+        )}
         <ClientList
           client={client}
           handleShowModal={handleShowModalDetail}
