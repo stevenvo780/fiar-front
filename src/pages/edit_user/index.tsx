@@ -9,7 +9,6 @@ const EditProfile: React.FC = () => {
   const [formData, setFormData] = useState({
     email: '',
     name: '',
-    apiKey: '', // Nuevo campo
   });
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
@@ -20,9 +19,6 @@ const EditProfile: React.FC = () => {
   const [success, setSuccess] = useState<string | null>(null);
 
   const [apiUser, setApiUser] = useState<any>(null);
-  const [plugins, setPlugins] = useState<any>({
-    sinergia: { enabled: false, apiKey: '' },
-  });
 
   // Llama a fetchUser si hay token y no hay usuario cargado
   useEffect(() => {
@@ -46,10 +42,7 @@ const EditProfile: React.FC = () => {
     try {
       const res = await api.users.getUser();
       const data = res.data;
-      setApiUser({
-        ...data,
-        apiKey: data.apiKey ?? data.api_key ?? '',
-      });
+      setApiUser(data);
     } catch (err) {
       setError('Error al obtener usuario');
       setApiUser(null);
@@ -72,10 +65,6 @@ const EditProfile: React.FC = () => {
       setFormData({
         email: u.email || '',
         name: u.name || '',
-        apiKey: u.apiKey ?? u.api_key ?? '',
-      });
-      setPlugins(u.profile?.plugins || {
-        sinergia: { enabled: false, apiKey: '' },
       });
     }
   }, [apiUser, user]);
@@ -90,29 +79,13 @@ const EditProfile: React.FC = () => {
     setPasswordData({ ...passwordData, [name]: value });
   };
 
-  const handlePluginChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value, checked, type, dataset } = e.target;
-    const plugin = dataset.plugin;
-    if (!plugin) return;
-
-    setPlugins((prev: any) => ({
-      ...prev,
-      [plugin]: {
-        ...prev[plugin],
-        [name]: type === 'checkbox' ? checked : value,
-      },
-    }));
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     setSuccess(null);
     try {
-      // Solo enviar campos válidos de User (sin plugins)
-      const { email, name, apiKey } = formData;
-      await updateUserProfile({ email, name, apiKey });
+      await updateUserProfile({ name: formData.name });
       await fetchUser();
       await fetchApiUser();  // Volver a cargar datos tras la actualización
       setSuccess('Perfil actualizado correctamente');
@@ -153,7 +126,7 @@ const EditProfile: React.FC = () => {
                 type="email"
                 name="email"
                 value={formData.email}
-                onChange={handleInputChange}
+                readOnly
                 placeholder="Correo electrónico"
               />
             </Form.Group>
@@ -164,35 +137,6 @@ const EditProfile: React.FC = () => {
                 value={formData.name}
                 onChange={handleInputChange}
                 placeholder="Nombre"
-              />
-            </Form.Group>
-            <Form.Group controlId="formApiKey" className="mb-3">
-              <Form.Control
-                type="text"
-                name="apiKey"
-                value={formData.apiKey}
-                onChange={handleInputChange}
-                placeholder="API Key"
-              />
-            </Form.Group>
-            <Form.Group controlId="formPluginsSinergia" className="mb-3">
-              <Form.Check
-                type="checkbox"
-                label="Habilitar Sinergia"
-                name="enabled"
-                data-plugin="sinergia"
-                checked={plugins.sinergia?.enabled || false}
-                onChange={handlePluginChange}
-              />
-              <Form.Control
-                type="text"
-                name="apiKey"
-                data-plugin="sinergia"
-                value={plugins.sinergia?.apiKey || ''}
-                onChange={handlePluginChange}
-                placeholder="API Key Sinergia"
-                disabled={!plugins.sinergia?.enabled}
-                className="mt-2"
               />
             </Form.Group>
             <Button variant="primary" type="submit" style={{ marginTop: '20px' }}>
