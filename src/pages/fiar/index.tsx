@@ -41,6 +41,9 @@ const FiarPage: React.FC = () => {
   const [newClient, setNewClient] = useState<Client>({} as Client);
   const [lastTxId, setLastTxId] = useState<string | null>(null);
 
+  // Same id while retrying one operation, so a lost answer never records it twice.
+  const txId = useRef('');
+
   const searchRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
 
@@ -79,7 +82,9 @@ const FiarPage: React.FC = () => {
     setSubmitting(true);
     setLoading(true);
     try {
+      txId.current ||= crypto.randomUUID();
       const tx: any = {
+        id: txId.current,
         amount: Number(amount),
         operation,
         status: 'approved',
@@ -88,8 +93,11 @@ const FiarPage: React.FC = () => {
       };
       const result = await addTransaction(tx);
       setLastTxId((result as any)?.id || null);
+      txId.current = '';
       setStep('done');
     } catch (err: any) {
+      // The server answered: nothing was recorded, so a corrected attempt is a new operation.
+      if (err?.response?.status < 500) txId.current = '';
       const msg = err?.response?.data?.message || 'Error al registrar la transaccion';
       setError(msg);
     } finally {
@@ -99,6 +107,7 @@ const FiarPage: React.FC = () => {
   };
 
   const handleReset = () => {
+    txId.current = '';
     setStep('operation');
     setSelectedClient(null);
     setAmount('');

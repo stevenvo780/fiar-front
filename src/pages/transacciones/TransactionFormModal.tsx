@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Modal, Button, Form, Alert, Row, Col } from 'react-bootstrap';
 import { FaArrowDown, FaArrowUp, FaUser, FaMoneyBillWave, FaCheckCircle } from 'react-icons/fa';
 import Select from 'react-select';
@@ -27,8 +27,12 @@ const TransactionFormModal: React.FC<TransactionFormModalProps> = ({ show, onHid
   const [showClientModal, setShowClientModal] = useState(false);
   const [newClient, setNewClient] = useState<Client>({} as Client);
 
+  // Same id while retrying one operation, so a lost answer never records it twice.
+  const txId = useRef('');
+
   useEffect(() => {
     if (show) {
+      txId.current = '';
       fetchClient(1, 100, '');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -44,7 +48,9 @@ const TransactionFormModal: React.FC<TransactionFormModalProps> = ({ show, onHid
         setLoading(false);
         return;
       }
+      txId.current ||= crypto.randomUUID();
       const tx: any = {
+        id: txId.current,
         amount: Number(amount),
         operation,
         status,
@@ -52,9 +58,11 @@ const TransactionFormModal: React.FC<TransactionFormModalProps> = ({ show, onHid
         clientId: selectedClient.id,
       };
       await addTransaction(tx);
+      txId.current = '';
       addAlert({ type: 'success', message: `Transacción ${operation === 'income' ? 'abonada' : 'prestada'} correctamente` });
       onHide();
     } catch (err: any) {
+      if (err?.response?.status < 500) txId.current = '';
       if (err?.response?.data?.message) {
         setError(err.response.data.message);
       } else {
