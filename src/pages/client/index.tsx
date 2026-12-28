@@ -143,10 +143,8 @@ const ClientView: FC = () => {
     try {
       setLoading(true);
       await deleteClient(id);
-      addAlert({ type: 'success', message: 'Cliente eliminado correctamente' });
     } catch (err) {
       console.error('Error al eliminar cliente:', err);
-      addAlert({ type: 'danger', message: 'Error al eliminar cliente' });
     } finally {
       setLoading(false);
     }

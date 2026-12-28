@@ -27,7 +27,7 @@ const ClientForm: FC<ClientFormProps> = ({ client, labels, handleInputChange, ha
               name="name"
               value={client.name || ''} // Valor actual del campo
               onChange={handleInputChange} // Manejador de cambios
-              placeholder="Nombre *" // Texto de ayuda
+              placeholder="Nombre" // Texto de ayuda
               className="form-control"
             />
           </Col>
@@ -37,7 +37,7 @@ const ClientForm: FC<ClientFormProps> = ({ client, labels, handleInputChange, ha
               name="lastname"
               value={client.lastname || ''}
               onChange={handleInputChange}
-              placeholder="Apellido *"
+              placeholder="Apellido"
               className="form-control"
             />
           </Col>
@@ -47,7 +47,7 @@ const ClientForm: FC<ClientFormProps> = ({ client, labels, handleInputChange, ha
               name="document"
               value={client.document || ''}
               onChange={handleInputChange}
-              placeholder="Documento"
+              placeholder="Documento *"
               className="form-control"
             />
           </Col>

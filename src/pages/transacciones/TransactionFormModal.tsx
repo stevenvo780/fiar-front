@@ -81,14 +81,11 @@ const TransactionFormModal: React.FC<TransactionFormModalProps> = ({ show, onHid
 
   const handleCreateClient = async () => {
     try {
-      await createClient(newClient);
-      await fetchClient(1, 100, '');
-      setSelectedClient({ ...newClient, id: client[client.length - 1]?.id });
+      setSelectedClient(await createClient(newClient));
       setShowClientModal(false);
       setNewClient({} as Client);
-      addAlert({ type: 'success', message: 'Cliente creado y seleccionado.' });
-    } catch (err) {
-      addAlert({ type: 'danger', message: 'Error al crear cliente.' });
+    } catch {
+      // The reason is already on screen; the form stays open to correct it.
     }
   };
 
@@ -226,7 +223,7 @@ const TransactionFormModal: React.FC<TransactionFormModalProps> = ({ show, onHid
         isUpdating={false}
         client={newClient}
         labels={labels}
-        handleInputChange={e => setNewClient({ ...newClient, [e.target.name]: e.target.value })}
+        handleInputChange={e => setNewClient({ ...newClient, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })}
         handleSelectChange={() => {}}
         handleSave={handleCreateClient}
         handleCancel={() => setShowClientModal(false)}

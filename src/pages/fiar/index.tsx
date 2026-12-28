@@ -28,7 +28,7 @@ const FiarPage: React.FC = () => {
   const router = useRouter();
   const { client, fetchClient, createClient, labels } = useClient();
   const { addTransaction } = useTransaction();
-  const { addAlert, setLoading } = useUI();
+  const { setLoading } = useUI();
 
   const [step, setStep] = useState<Step>('operation');
   const [operation, setOperation] = useState<'income' | 'expense'>('expense');
@@ -114,17 +114,17 @@ const FiarPage: React.FC = () => {
     setSearch('');
     setError(null);
     setLastTxId(null);
+    fetchClient(1, 200, ''); // the balance shown must include what was just recorded
   };
 
   const handleCreateClient = async () => {
     try {
-      await createClient(newClient);
-      await fetchClient(1, 200, '');
+      const created = await createClient(newClient);
       setShowNewClient(false);
       setNewClient({} as Client);
-      addAlert({ type: 'success', message: 'Cliente creado. Ahora seleccionalo.' });
+      handleSelectClient(created);
     } catch {
-      addAlert({ type: 'danger', message: 'Error al crear cliente.' });
+      // The reason is already on screen; the form stays open to correct it.
     }
   };
 
@@ -448,7 +448,7 @@ const FiarPage: React.FC = () => {
         isUpdating={false}
         client={newClient}
         labels={labels}
-        handleInputChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewClient({ ...newClient, [e.target.name]: e.target.value })}
+        handleInputChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewClient({ ...newClient, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })}
         handleSelectChange={() => {}}
         handleSave={handleCreateClient}
         handleCancel={() => setShowNewClient(false)}

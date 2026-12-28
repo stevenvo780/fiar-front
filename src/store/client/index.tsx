@@ -30,36 +30,54 @@ const useClient = () => {
     }
   };
 
-  const createClient = async (client: Client) => {
+  // Shows why it failed and rethrows, so no caller reports a success that did not happen.
+  const fail = (error: any): never => {
+    console.error(`Error: ${error}`);
+    const raw = error?.response?.data?.message || 'Ocurrió un error, consulta a soporte';
+    const msg = Array.isArray(raw) ? raw.join('. ') : String(raw);
+    if (error?.response?.status === 403 && msg.includes('plan')) {
+      addAlert({ type: 'warning', message: `${msg} Ve a la sección de Planes para mejorar tu cuenta.` });
+    } else {
+      addAlert({ type: 'danger', message: msg });
+    }
+    throw error;
+  };
+
+  const requireDocument = (data: Client) => {
+    if (data.document?.trim()) return;
+    const message = 'Escribe el documento del cliente.';
+    addAlert({ type: 'danger', message });
+    throw new Error(message);
+  };
+
+  const createClient = async (data: Client): Promise<Client> => {
+    requireDocument(data);
     setLoading(true);
     try {
-      const response = await api.client.createClientAPI(client);
+      const response = await api.client.createClientAPI(data);
       clientActions.addClient(dispatch, response.data);
       addAlert({ type: 'success', message: 'Cliente creado con éxito.' });
+      return response.data;
     } catch (error: any) {
-      console.error(`Error: ${error}`);
-      const msg = error?.response?.data?.message || 'Ocurrió un error, consulta a soporte';
-      const statusCode = error?.response?.status;
-      if (statusCode === 403 && msg.includes('plan')) {
-        addAlert({ type: 'warning', message: `${msg} Ve a la sección de Planes para mejorar tu cuenta.` });
-      } else {
-        addAlert({ type: 'danger', message: msg });
-      }
+      return fail(error);
     } finally {
       setLoading(false);
     }
   };
 
-  const updateClient = async (id: number, client: Client) => {
+  const updateClient = async (id: number, data: Client) => {
+    requireDocument(data);
     setLoading(true);
     try {
-      const response = await api.client.updateClientAPI(id, client);
+      // An untouched balance is not sent: it may have changed with a sale since the list was loaded.
+      const before = client.find((c: Client) => c.id === id);
+      const { current_balance, ...rest } = data;
+      const sameBalance = before && Number(before.current_balance) === Number(current_balance);
+      const response = await api.client.updateClientAPI(id, sameBalance ? rest : data);
       clientActions.updateClient(dispatch, response.data);
       addAlert({ type: 'success', message: 'Cliente actualizado con éxito.' });
     } catch (error: any) {
-      console.error(`Error: ${error}`);
-      const msg = error?.response?.data?.message || 'Ocurrió un error, consulta a soporte';
-      addAlert({ type: 'danger', message: msg });
+      fail(error);
     } finally {
       setLoading(false);
     }
@@ -72,9 +90,7 @@ const useClient = () => {
       clientActions.deleteClient(dispatch, id);
       addAlert({ type: 'success', message: 'Cliente eliminado con éxito.' });
     } catch (error: any) {
-      console.error(`Error: ${error}`);
-      const msg = error?.response?.data?.message || 'Ocurrió un error, consulta a soporte';
-      addAlert({ type: 'danger', message: msg });
+      fail(error);
     } finally {
       setLoading(false);
     }
