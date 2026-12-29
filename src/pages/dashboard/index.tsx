@@ -51,7 +51,7 @@ const Dashboard = () => {
   const router = useRouter();
   const { user } = useUser();
   const { transactions, total, fetchTransactions } = useTransaction();
-  const { client, fetchClient } = useClient();
+  const { client, totalPages: clientCount, fetchClient } = useClient();
   const [loading, setLoading] = useState(true);
   const hasFetched = useRef(false);
 
@@ -64,7 +64,7 @@ const Dashboard = () => {
       try {
         await Promise.all([
           fetchTransactions(1, 50, '', 'reciente'),
-          fetchClient(1, 200, '', '', 'Deuda (mayor → menor)'),
+          fetchClient(1, 100, '', '', 'Deuda (mayor → menor)'),
         ]);
       } catch (e) {
         // silent
@@ -95,12 +95,12 @@ const Dashboard = () => {
       rejectedCount: rejected.length,
       totalApproved,
       totalPending,
-      totalClients: (client as Client[]).length,
+      totalClients: clientCount, // server total: the list itself brings 100 at most
       totalCreditUsed,
       totalCreditLimit,
       creditAvailable: totalCreditLimit - totalCreditUsed,
     };
-  }, [transactions, client, total]);
+  }, [transactions, client, clientCount, total]);
 
   const recentTransactions = useMemo(
     () => transactions.slice(0, 5),

@@ -82,7 +82,8 @@ const ClientView: FC = () => {
         setSearch('');
         setAccountFilter('');
         setDebtSort('');
-        await fetchClient(1, limit, '');
+        // Clearing a filter already reloads the list through the effect above.
+        if (!accountFilter && !debtSort) await fetchClient(1, limit, '');
       }
       // Close modal and reset form on success
       setShowModalCreate(false);
@@ -247,7 +248,7 @@ const ClientView: FC = () => {
           </div>
         </div>
         <hr />
-        {client?.length === 0 && (search.length >= 3 || accountFilter) && (
+        {client?.length === 0 && (search || accountFilter) && (
           <p className="text-center text-muted">No hay clientes con ese filtro.</p>
         )}
         <ClientList

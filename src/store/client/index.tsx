@@ -28,10 +28,11 @@ const useClient = () => {
       clientActions.setPage(dispatch, response.data.page);
       clientActions.setLastPage(dispatch, response.data.last_page);
     } catch (error: any) {
+      if (request !== lastFetch) return;
       console.error(`Error fetching client: ${error}`);
       addAlert({ type: 'danger', message: 'Ocurrió un error, consulta a soporte' });
     } finally {
-      setLoading(false);
+      if (request === lastFetch) setLoading(false);
     }
   };
 
